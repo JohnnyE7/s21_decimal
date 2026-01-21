@@ -1,0 +1,33 @@
+#include "test_s21_int_to_decimal.h"
+
+#suite test_s21_int_to_decimal
+  #test-loop(0, 10) s21_int_to_decimal_tests
+    s21_int_to_decimal_data data[] = S21_INT_TO_DECIMAL_DATA;
+    s21_decimal dst;
+    int status = s21_from_int_to_decimal(data[_i].src, &dst);
+    int result = status == data[_i].status &&
+                memcmp(&dst, &data[_i].expected, sizeof(dst)) == 0;
+    ck_assert_msg(result,
+                  "\n%-16s %d\n"
+                  "%-16s %d\n"
+                  "%-16s %d\n"
+                  "%-16s %d\n"
+                  "%-16s %x\t%x\t%x\t%x\n"
+                  "%-16s %x\t%x\t%x\t%x\n",
+                  "src", data[_i].src, "status", status, "expected status",
+                  data[_i].status, "dst", dst.bits[0], dst.bits[1],
+                  dst.bits[2], dst.bits[3], "expected dst",
+                  data[_i].expected.bits[0], data[_i].expected.bits[1],
+                  data[_i].expected.bits[2], data[_i].expected.bits[3]);
+  #test null_dst
+    int status = s21_from_int_to_decimal(0, NULL);
+    ck_assert_int_eq(status, 1);
+
+#main-pre
+  system("mkdir -p tests/logs");
+  char full_filename[BUF_SIZE];
+  sprintf(full_filename, "tests/logs/%s.log", __FILE_NAME__);
+  srunner_set_log(sr, full_filename);
+
+#main-post
+  return nf;
